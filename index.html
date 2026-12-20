@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blue Words</title>
+<meta name="claude:search" content="Ứng dụng học từ vựng tiếng Anh nền đại dương xanh thẫm với thẻ kính mờ. Người dùng tự nhập từ, phiên âm, nghĩa tiếng Việt và ví dụ, rồi luyện bằng flashcard, viết Anh sang Việt và Việt sang Anh, nhiệm vụ ôn mỗi ngày và ôn tổng. Dữ liệu dùng chung giữa những người mở cùng một liên kết. Giống một ứng dụng flashcard hoặc spaced repetition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lexend:wght@300;500;600;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{background:#020a18;color:#eaf7ff;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fish" viewBox="0 0 48 20"><path d="M0 10C10 0 26 0 36 10 26 20 10 20 0 10Z M34 10 47 2V18Z"/></symbol>
+</svg>
+
+<div class="sea" aria-hidden="true">
+  <div class="sea-rays"></div>
+  <canvas id="bubbles"></canvas>
+  <div class="sea-floor"></div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <span>Bản đầu tiên</span>
+    <span class="sync" id="sync" data-s="connecting"><i></i><em id="syncText">Đang kết nối…</em></span>
+    <span id="year">2026</span>
+  </header>
+
+  <main>
+    <!-- HÔM NAY -->
+    <section class="view" id="view-today" aria-label="Hôm nay">
+      <div class="hero">
+        <svg class="jelly" viewBox="0 0 200 270" aria-hidden="true">
+          <defs>
+            <radialGradient id="jg" cx="50%" cy="32%" r="68%">
+              <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+              <stop offset=".5" stop-color="#a6dcff" stop-opacity=".78"/>
+              <stop offset="1" stop-color="#2f84e0" stop-opacity=".22"/>
+            </radialGradient>
+          </defs>
+          <g class="jelly-tent" fill="none" stroke="#bfe6ff" stroke-linecap="round" stroke-opacity=".6">
+            <path d="M52 112C40 150 66 170 54 214" stroke-width="3"/>
+            <path d="M80 114C70 156 96 176 84 246" stroke-width="3.5"/>
+            <path d="M112 114C122 150 96 180 110 250" stroke-width="3"/>
+            <path d="M140 112C152 148 128 172 142 218" stroke-width="2.5"/>
+          </g>
+          <path d="M18 112C18 44 64 8 100 8s82 36 82 104c-14-9-28 8-44-2-14 12-28-4-38 4-10-8-24 8-38-4-16 10-30-7-44 2Z" fill="url(#jg)"/>
+          <path d="M50 70C56 46 78 30 98 28" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+
+        <p class="eyebrow center">TỪ VỰNG</p>
+        <h1 class="mega"><span class="mega-main">Blue</span><span class="mega-sub">Words.</span></h1>
+        <div class="hero-meta">
+          <strong id="todayDate">Hôm nay</strong>
+          <span id="streakText">Bắt đầu chuỗi ngày hôm nay</span>
+        </div>
+        <button class="orb" id="scrollOrb" type="button" aria-label="Xuống phần nhiệm vụ hôm nay"></button>
+      </div>
+
+      <div class="meta-row"><span>Cách học</span><span class="tag">3 bước</span></div>
+      <div class="glass ghost rules">
+        <svg class="rules-fish" viewBox="0 0 400 190" aria-hidden="true">
+          <use href="#fish" x="40" y="30" width="72" height="30"/>
+          <use href="#fish" x="170" y="14" width="46" height="19"/>
+          <use href="#fish" x="260" y="58" width="88" height="37"/>
+          <use href="#fish" x="96" y="110" width="52" height="22"/>
+          <use href="#fish" x="300" y="130" width="40" height="17"/>
+        </svg>
+        <ol>
+          <li><span class="num">01</span><b>Flashcard</b><span>Làm quen nghĩa, phiên âm, ví dụ</span></li>
+          <li><span class="num">02</span><b>Anh → Việt</b><span>Nhìn từ, viết nghĩa thật nhanh</span></li>
+          <li><span class="num">03</span><b>Việt → Anh</b><span>Nhìn nghĩa, viết lại từ</span></li>
+        </ol>
+      </div>
+      <p class="fine">Sai hoặc chậm thì từ quay lại hàng chờ, làm đến khi mượt mới qua.</p>
+
+      <section class="mission" id="missionSec" aria-labelledby="missionTitle">
+        <svg class="star" viewBox="0 0 200 200" aria-hidden="true">
+          <path d="M100 12 122 69 186 73 136 112 153 173 100 138 47 173 64 112 14 73 78 69Z" fill="#4f9fe6" fill-opacity=".35" stroke="#9fd6ff" stroke-opacity=".5" stroke-width="12" stroke-linejoin="round"/>
+          <g fill="#d8f0ff" fill-opacity=".55"><circle cx="100" cy="54" r="3"/><circle cx="100" cy="76" r="3"/><circle cx="146" cy="82" r="3"/><circle cx="128" cy="84" r="3"/><circle cx="72" cy="84" r="3"/><circle cx="54" cy="82" r="3"/><circle cx="62" cy="138" r="3"/><circle cx="82" cy="124" r="3"/><circle cx="138" cy="138" r="3"/><circle cx="118" cy="124" r="3"/></g>
+        </svg>
+        <h2 class="display" id="missionTitle">Nhiệm vụ <b>hôm nay.</b></h2>
+        <p class="display-sub" id="missionLead">Đang tải…</p>
+        <p class="lede" id="missionSub"></p>
+        <div class="actions" id="missionActions"></div>
+      </section>
+
+      <div class="tiles">
+        <article class="tile glass ghost"><span class="tile-k">Mới</span><span class="tile-n" id="cNew">0</span><span class="tile-c">chưa luyện lần nào</span><span class="tile-i">01</span></article>
+        <article class="tile glass ghost"><span class="tile-k">Đang học</span><span class="tile-n" id="cLearn">0</span><span class="tile-c">đã luyện, chưa chắc</span><span class="tile-i">02</span></article>
+        <article class="tile glass ghost"><span class="tile-k">Thuộc</span><span class="tile-n" id="cMas">0</span><span class="tile-c">nhớ lâu</span><span class="tile-i">03</span></article>
+      </div>
+
+      <div class="meta-row spaced"><span>Nhật ký</span><span id="logYear">2026</span></div>
+      <div class="days7" id="days7" aria-label="Bảy ngày gần nhất"></div>
+
+      <section class="cta">
+        <h2 class="display">Đừng <b>bỏ lỡ.</b></h2>
+        <p class="display-sub">Ôn ngay hôm nay</p>
+        <p class="lede">Từ nào cũng có lịch ôn riêng: 1, 2, 4, 7 rồi 14 ngày sau lần ôn đúng.</p>
+        <div class="actions"><button class="pill-btn" type="button" id="ctaBtn">Làm nhiệm vụ</button></div>
+      </section>
+    </section>
+
+    <!-- TỪ VỰNG -->
+    <section class="view" id="view-words" aria-label="Từ vựng" hidden>
+      <h2 class="display page-title">Từ của <b>bạn.</b></h2>
+      <p class="display-sub">Tự nhập nghĩa, phiên âm và ví dụ</p>
+
+      <form id="wordForm" class="glass form" autocomplete="off">
+        <h3 class="form-title" id="formTitle">Thêm từ mới</h3>
+        <label>Từ tiếng Anh
+          <input class="field" id="fEn" name="en" type="text" lang="en" autocapitalize="off" spellcheck="false" placeholder="ocean" required>
+        </label>
+        <label>Phiên âm
+          <input class="field ipa-in" id="fIpa" name="ipa" type="text" placeholder="/ˈəʊʃn/">
+        </label>
+        <label>Nghĩa tiếng Việt
+          <input class="field" id="fVi" name="vi" type="text" lang="vi" placeholder="đại dương; biển lớn" required>
+          <small>Nhiều nghĩa thì ngăn cách bằng dấu chấm phẩy. Viết đúng một nghĩa là được tính đúng.</small>
+        </label>
+        <label>Câu ví dụ
+          <textarea class="field" id="fEx" name="ex" rows="2" lang="en" placeholder="The ocean is deeper than you think."></textarea>
+        </label>
+        <div class="actions left">
+          <button class="pill-btn" type="submit" id="fSubmit">Thêm từ</button>
+          <button class="ghost" type="button" id="fCancel" hidden>Hủy sửa</button>
+          <button class="ghost" type="button" id="bulkToggle" aria-expanded="false" aria-controls="bulkBox">Nhập nhiều từ</button>
+        </div>
+      </form>
+
+      <div class="glass form" id="bulkBox" hidden>
+        <h3 class="form-title">Nhập nhiều từ</h3>
+        <p class="fine left">Mỗi dòng một từ, ngăn cách bằng dấu <code>|</code>: từ | phiên âm | nghĩa | ví dụ. Phiên âm và ví dụ có thể bỏ trống.</p>
+        <textarea class="field mono" id="bulkText" rows="6" placeholder="ocean | /ˈəʊʃn/ | đại dương | The ocean is deep.&#10;wave | sóng"></textarea>
+        <div class="actions left"><button class="pill-btn" type="button" id="bulkAdd">Thêm tất cả</button></div>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" id="search" type="search" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ">
+        <select class="field" id="statusFilter" aria-label="Lọc theo trạng thái">
+          <option value="all">Tất cả</option>
+          <option value="new">Mới</option>
+          <option value="learning">Đang học</option>
+          <option value="mastered">Thuộc</option>
+        </select>
+      </div>
+      <p class="fine left" id="wordCount"></p>
+      <div id="wordList" class="list"></div>
+    </section>
+
+    <!-- THEO NGÀY -->
+    <section class="view" id="view-days" aria-label="Theo ngày" hidden>
+      <h2 class="display page-title">Theo <b>ngày.</b></h2>
+      <p class="display-sub">Ôn lại từ của từng ngày</p>
+      <div id="dayList" class="list"></div>
+    </section>
+
+    <!-- ÔN TỔNG -->
+    <section class="view" id="view-all" aria-label="Ôn tổng" hidden>
+      <h2 class="display page-title">Ôn <b>tổng.</b></h2>
+      <p class="display-sub">Trộn tất cả các ngày</p>
+      <div class="glass ghost form">
+        <div class="opt">
+          <span class="opt-k">Ôn những từ</span>
+          <div class="seg" role="group" aria-label="Phạm vi">
+            <button type="button" data-scope="all" aria-pressed="true">Tất cả</button>
+            <button type="button" data-scope="open" aria-pressed="false">Chưa thuộc</button>
+            <button type="button" data-scope="weak" aria-pressed="false">Hay sai</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span class="opt-k">Số từ mỗi lượt</span>
+          <div class="seg" role="group" aria-label="Số từ">
+            <button type="button" data-size="10" aria-pressed="false">10</button>
+            <button type="button" data-size="20" aria-pressed="true">20</button>
+            <button type="button" data-size="0" aria-pressed="false">Tất cả</button>
+          </div>
+        </div>
+        <p class="lede left" id="rvSummary"></p>
+        <div class="actions left"><button class="pill-btn" type="button" id="rvStart">Bắt đầu ôn tổng</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="dock" aria-label="Điều hướng">
+  <a href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-4 6-4 9 0s6 4 9 0M3 15c3-4 6-4 9 0s6 4 9 0"/></svg><span>Hôm nay</span></a>
+  <a href="#words" data-nav="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h10"/></svg><span>Từ vựng</span></a>
+  <a href="#days" data-nav="days"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Theo ngày</span></a>
+  <a href="#all" data-nav="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg><span>Ôn tổng</span></a>
+</nav>
+
+<div id="practice" class="practice" hidden role="dialog" aria-modal="true" aria-label="Bài luyện"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
